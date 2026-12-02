@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Deck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f6b63e'/%3E%3Cg fill='%23171003'%3E%3Crect x='6' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='11' y='8' width='3' height='16' rx='1.5'/%3E%3Crect x='16' y='11' width='3' height='10' rx='1.5'/%3E%3Crect x='21' y='6' width='3' height='20' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd067"/><stop offset="1" stop-color="#f09a26"/></linearGradient></defs>
+      <rect width="32" height="32" rx="8" fill="url(#lg)"/>
+      <g fill="#171003"><rect x="6" y="13" width="3" height="6" rx="1.5"/><rect x="11" y="8" width="3" height="16" rx="1.5"/><rect x="16" y="11" width="3" height="10" rx="1.5"/><rect x="21" y="6" width="3" height="20" rx="1.5"/></g>
+    </svg>
+    <span class="brand-name">Master<b>Deck</b></span>
+  </div>
+  <div class="track" id="trackChip" hidden>
+    <span class="track-name" id="trackName"></span>
+    <span class="track-meta" id="trackMeta"></span>
+  </div>
+  <div class="top-actions" id="topActions" hidden>
+    <div class="status" id="status" data-state="idle"><i></i><span id="statusText">Ready</span></div>
+    <button class="btn" id="btnOpen">Open track</button>
+    <div class="export">
+      <select id="fmt" aria-label="Export format"></select>
+      <button class="btn primary" id="btnExport">Export master</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"><i></i></div>
+</header>
+
+<main class="empty" id="empty">
+  <div class="hero">
+    <p class="eyebrow">Mastering console</p>
+    <h1>Release-ready sound,<br><em>from any mix.</em></h1>
+    <p class="lede">Drop a track from Suno, Udio or your DAW. Master Deck cleans it up, balances the tone, controls the dynamics and sets a loudness that holds up on every streaming service.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an audio file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 16v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong id="dropTitle">Drop your track here</strong>
+      <span id="dropHint">or <u>choose a file</u> &nbsp;·&nbsp; WAV, FLAC, AIFF, MP3</span>
+    </div>
+    <ul class="points">
+      <li><b>Safe on every service</b><span>Loudness and true peak measured to ITU-R BS.1770, then checked against Spotify, Apple Music, YouTube and more.</span></li>
+      <li><b>Presets or full control</b><span>Twelve starting points from Audiophile to Club, with every stage open to adjust by ear.</span></li>
+      <li><b id="privTitle">Stays on this PC</b><span id="privText">Your audio is processed on this computer and is never uploaded.</span></li>
+    </ul>
+  </div>
+</main>
+
+<main class="work" id="work" hidden>
+  <section class="main">
+
+    <div class="card">
+      <div class="wave-wrap" id="waveWrap"><canvas id="wave"></canvas><div class="wave-tip" id="waveTip" hidden></div></div>
+      <div class="transport">
+        <button class="play" id="btnPlay" aria-label="Play"></button>
+        <div class="time"><b id="tNow">0:00</b><span id="tDur">/ 0:00</span></div>
+        <div class="seg" id="ab" role="group" aria-label="Compare">
+          <button data-ab="orig">Original</button>
+          <button data-ab="master" class="on">Master</button>
+        </div>
+        <label class="switch" title="Play both at the same loudness, so louder does not pass for better"><input type="checkbox" id="match" checked><i></i><span>Match loudness</span></label>
+        <div class="spacer"></div>
+        <div class="meters" aria-hidden="true"><div class="meter"><i id="mL"></i></div><div class="meter"><i id="mR"></i></div></div>
+        <div class="keys"><kbd>Space</kbd> play &nbsp; <kbd>A</kbd> <kbd>B</kbd> compare</div>
+      </div>
+    </div>
+
+    <div class="card module" id="toneCard">
+      <div class="card-head">
+        <button class="power" data-flag="eq_on" aria-label="Tone on or off"></button>
+        <h2>Tone</h2>
+        <span class="sub">Drag a point to shape · scroll over it to change width · double-click to reset</span>
+        <div class="spacer"></div>
+        <div class="legend"><span class="lg-o">Original</span><span class="lg-m">Master</span><span class="lg-t">Target</span><span class="lg-a">Auto-tone</span></div>
+      </div>
+      <div class="eq-wrap"><canvas id="eq"></canvas></div>
+      <div class="eq-foot body">
+        <div id="autotoneSlot"></div>
+        <label class="field"><span>Match toward</span><select id="toneTarget"></select></label>
+        <button class="btn" id="btnRef" title="Shape the tone toward a finished song you like">Use a reference track</button>
+        <button class="btn" id="btnEqReset">Reset points</button>
+      </div>
+    </div>
+
+    <div class="modules" id="modules"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <div class="card-head"><h2>Presets</h2><div class="spacer"></div><span class="sub" id="presetState"></span></div>
+      <div class="presets" id="presets"></div>
+      <div class="body pad" id="intensitySlot"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Master loudness</h2><div class="spacer"></div><span class="badge" id="badge">Waiting</span></div>
+      <div class="big"><b id="rLufs">–</b><span>LUFS integrated</span></div>
+      <div class="scale" id="scale"><div class="bar"></div><i class="mk t" id="mkT"></i><i class="mk o" id="mkO"></i><i class="mk m" id="mkM"></i></div>
+      <div class="scale-labels"><span>−24</span><span>−18</span><span>−12</span><span>−6</span></div>
+      <table class="stats" id="stats"></table>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>On streaming services</h2></div>
+      <ul class="plat" id="plat"></ul>
+      <p class="fine">Reference levels are the services' published or measured values and change from time to time.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Notes</h2></div>
+      <ul class="notes" id="notes"></ul>
+    </div>
+  </aside>
+</main>
+
+<div class="toasts" id="toasts"></div>
+<div class="dropveil" id="veil"><div>Drop to open</div></div>
+<input type="file" id="file" hidden accept=".wav,.flac,.aif,.aiff,.mp3,.ogg,.m4a,.aac,audio/*">
+<input type="file" id="refFile" hidden accept=".wav,.flac,.aif,.aiff,.mp3,.ogg,.m4a,.aac,audio/*">
+<script src="app.js"></script>
+</body>
+</html>
