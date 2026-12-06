@@ -24,9 +24,14 @@ from fastapi.staticfiles import StaticFiles
 
 from . import audiofile, chain, dsp, presets
 
-ROOT = Path(__file__).resolve().parent.parent
+# PyInstaller extracts bundled assets under _MEIPASS at runtime.  In a source
+# checkout, keep the original project-root behavior.
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 WEB = ROOT / "web"
-DATA = Path(os.environ.get("MASTERDECK_DATA", ROOT / "data"))
+# Vercel functions have a read-only project filesystem; /tmp is the writable
+# scratch area for request-scoped uploads and render outputs.
+DEFAULT_DATA = Path("/tmp/masterdeck-data") if os.environ.get("VERCEL") == "1" else ROOT / "data"
+DATA = Path(os.environ.get("MASTERDECK_DATA", DEFAULT_DATA))
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8790"))
 API_KEY = os.environ.get("MASTERDECK_API_KEY", "")

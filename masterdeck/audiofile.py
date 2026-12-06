@@ -8,6 +8,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+try:
+    import imageio_ffmpeg
+except ImportError:  # pragma: no cover - only used when the optional bundle is absent
+    imageio_ffmpeg = None
+
 EXTENSIONS = (".wav", ".flac", ".aif", ".aiff", ".mp3", ".ogg", ".m4a", ".aac")
 FORMATS = {
     "wav24": {"label": "WAV 24-bit", "ext": ".wav", "mime": "audio/wav"},
@@ -20,6 +25,11 @@ _BITS = {"PCM_16": 16, "PCM_24": 24, "PCM_32": 32, "FLOAT": 32, "DOUBLE": 64, "P
 
 
 def ffmpeg() -> str | None:
+    if imageio_ffmpeg is not None:
+        try:
+            return imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            pass
     return shutil.which("ffmpeg")
 
 

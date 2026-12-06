@@ -26,6 +26,15 @@ docker run -p 8790:8790 -e MASTERDECK_API_KEY=choose-a-key -v masterdeck-data:/d
 
 Or without Docker: `HOST=0.0.0.0 MASTERDECK_API_KEY=... python -m masterdeck.server`.
 
+## Build a standalone app
+
+On Windows, run `build_exe.bat` to create `dist\\MasterDeck.exe`. It bundles Python,
+the web console, audio dependencies and FFmpeg; Python is not required on the target PC.
+
+On macOS, run `chmod +x build_mac.sh run_mac.command && ./build_mac.sh` on a Mac to create
+`dist/MasterDeck`. PyInstaller must build on macOS to produce a native Mac binary. Run it
+with `./run_mac.command` or `./dist/MasterDeck`.
+
 | Setting | Default | Meaning |
 |---|---|---|
 | `HOST`, `PORT` | `127.0.0.1`, `8790` | Any other host switches the console to server wording |
