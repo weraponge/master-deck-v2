@@ -570,7 +570,10 @@ async function waitJob(id, stale, onTick, every = 150) {
     if (onTick) onTick(job);
   }
 }
-const jobAudio = async id => Player.ctx.decodeAudioData(await (await api(`/jobs/${id}/audio`)).arrayBuffer());
+const jobAudio = async id => {
+  const ticket = await (await api(`/jobs/${id}/audio-url`)).json();
+  return Player.ctx.decodeAudioData(await (await fetch(ticket.url)).arrayBuffer());
+};
 
 // Write a freshly rendered stretch over the same span of the master that is playing.
 function patchMaster(seg, startSec) {
@@ -644,13 +647,11 @@ async function exportMaster() {
     }
     if (S.failed || !S.jobId) throw new Error('The last render failed, so there is nothing new to export.');
     btn.textContent = 'Preparing…';
-    const r = await api(`/jobs/${S.jobId}/download?format=${$('#fmt').value}`);
-    const cd = r.headers.get('content-disposition') || '';
-    const m = /filename\*=utf-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)"?/i.exec(cd);
-    const name = m ? decodeURIComponent(m[1]) : 'master.wav';
-    const a = el('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name;
+    const format = $('#fmt').value;
+    const ticket = await (await api(`/jobs/${S.jobId}/download-url?format=${format}`)).json();
+    const a = el('a'); a.href = ticket.url; a.download = 'master.' + (format === 'mp3' ? 'mp3' : format === 'flac' ? 'flac' : 'wav');
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    toast('Exported ' + name);
+    toast('Export started');
   } catch (e) { toast(e.message, 'bad'); } finally { btn.disabled = false; btn.textContent = text; }
 }
 

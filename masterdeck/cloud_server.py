@@ -229,6 +229,18 @@ def job_audio(jid: str):
     return _stream(job["result_key"], "audio/wav")
 
 
+@app.get("/api/jobs/{jid}/audio-url")
+def job_audio_url(jid: str):
+    job = _get(f"JOB#{jid}")
+    if not job or job.get("status") != "done":
+        raise HTTPException(409, "That master is not finished yet.")
+    return {"url": s3.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": BUCKET, "Key": job["result_key"]},
+        ExpiresIn=900,
+    )}
+
+
 @app.get("/api/jobs/{jid}/download")
 def job_download(jid: str, format: str = "wav24"):
     job = _get(f"JOB#{jid}")
@@ -242,6 +254,27 @@ def job_download(jid: str, format: str = "wav24"):
         audiofile.save(out, y, fs, format)
         _upload_file(out, f"jobs/{jid}/export_{format}{spec['ext']}")
     return _stream(f"jobs/{jid}/export_{format}{spec['ext']}", spec["mime"], f"master{spec['ext']}")
+
+
+@app.get("/api/jobs/{jid}/download-url")
+def job_download_url(jid: str, format: str = "wav24"):
+    job = _get(f"JOB#{jid}")
+    spec = audiofile.FORMATS.get(format)
+    if not job or job.get("status") != "done" or not spec:
+        raise HTTPException(400, "That export is not available.")
+    src = _local_source(jid, job["result_key"], ".wav")
+    key = f"jobs/{jid}/export_{format}{spec['ext']}"
+    out = DATA / f"{jid}-{format}{spec['ext']}"
+    if not out.exists():
+        y, fs = sf.read(str(src), dtype="float64", always_2d=True)
+        audiofile.save(out, y, fs, format)
+        _upload_file(out, key)
+    return {"url": s3.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": BUCKET, "Key": key, "ResponseContentType": spec["mime"],
+                "ResponseContentDisposition": f'attachment; filename="master{spec["ext"]}"'},
+        ExpiresIn=900,
+    )}
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "web", html=True), name="web")
