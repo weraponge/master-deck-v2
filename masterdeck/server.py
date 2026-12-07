@@ -37,7 +37,7 @@ PORT = int(os.environ.get("PORT", "8790"))
 API_KEY = os.environ.get("MASTERDECK_API_KEY", "")
 MAX_MB = int(os.environ.get("MASTERDECK_MAX_MB", "300"))
 TTL_HOURS = float(os.environ.get("MASTERDECK_TTL_HOURS", "24"))
-MODE = "local" if HOST in ("127.0.0.1", "localhost", "::1") else "server"
+MODE = "server" if os.environ.get("VERCEL") == "1" else ("local" if HOST in ("127.0.0.1", "localhost", "::1") else "server")
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
