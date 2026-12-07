@@ -253,7 +253,9 @@ def job_download(jid: str, format: str = "wav24"):
         y, fs = sf.read(str(src), dtype="float64", always_2d=True)
         audiofile.save(out, y, fs, format)
         _upload_file(out, f"jobs/{jid}/export_{format}{spec['ext']}")
-    return _stream(f"jobs/{jid}/export_{format}{spec['ext']}", spec["mime"], f"master{spec['ext']}")
+    track = _get(f"TRACK#{job['track']}") or {}
+    filename = f"{Path(track.get('name') or 'track').stem}_master{spec['ext']}"
+    return _stream(f"jobs/{jid}/export_{format}{spec['ext']}", spec["mime"], filename)
 
 
 @app.get("/api/jobs/{jid}/download-url")
@@ -269,12 +271,14 @@ def job_download_url(jid: str, format: str = "wav24"):
         y, fs = sf.read(str(src), dtype="float64", always_2d=True)
         audiofile.save(out, y, fs, format)
         _upload_file(out, key)
+    track = _get(f"TRACK#{job['track']}") or {}
+    filename = f"{Path(track.get('name') or 'track').stem}_master{spec['ext']}"
     return {"url": s3.generate_presigned_url(
         "get_object",
         Params={"Bucket": BUCKET, "Key": key, "ResponseContentType": spec["mime"],
-                "ResponseContentDisposition": f'attachment; filename="master{spec["ext"]}"'},
+                "ResponseContentDisposition": f'attachment; filename="{filename}"'},
         ExpiresIn=900,
-    )}
+    ), "filename": filename}
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "web", html=True), name="web")

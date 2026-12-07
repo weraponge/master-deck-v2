@@ -649,7 +649,7 @@ async function exportMaster() {
     btn.textContent = 'Preparing…';
     const format = $('#fmt').value;
     const ticket = await (await api(`/jobs/${S.jobId}/download-url?format=${format}`)).json();
-    const a = el('a'); a.href = ticket.url; a.download = 'master.' + (format === 'mp3' ? 'mp3' : format === 'flac' ? 'flac' : 'wav');
+    const a = el('a'); a.href = ticket.url; a.download = ticket.filename || ('track_master.' + (format === 'mp3' ? 'mp3' : format === 'flac' ? 'flac' : 'wav'));
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     toast('Export started');
   } catch (e) { toast(e.message, 'bad'); } finally { btn.disabled = false; btn.textContent = text; }
