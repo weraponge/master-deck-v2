@@ -32,13 +32,20 @@ const S = {
   ab: 'master', match: true,
 };
 
+function requestKey() {
+  const gate = $('#keyGate'), form = $('#keyForm'), input = $('#keyInput'), error = $('#keyError');
+  gate.hidden = false; error.hidden = true; input.focus();
+  return new Promise(resolve => {
+    form.onsubmit = e => { e.preventDefault(); const key = input.value.trim(); if (!key) return; gate.hidden = true; resolve(key); };
+  });
+}
+
 // ---------------------------------------------------------------- server
 async function api(path, opt = {}) {
   opt.headers = Object.assign({}, opt.headers, S.key ? { 'X-API-Key': S.key } : {});
   const r = await fetch(API_BASE + '/api' + path, opt);
   if (r.status === 401) {
-    const k = prompt('This Master Deck server needs an access key:');
-    if (!k) throw new Error('An access key is required.');
+    const k = await requestKey();
     S.key = k; localStorage.setItem('md_key', k);
     return api(path, opt);
   }

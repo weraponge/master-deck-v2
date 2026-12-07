@@ -232,6 +232,13 @@ input[type=range]:hover::-webkit-slider-thumb, input[type=range]:active::-webkit
 .dropveil { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; background: rgba(9, 11, 14, .78); backdrop-filter: blur(6px); }
 .dropveil div { padding: 34px 60px; border: 1.5px dashed var(--amber); border-radius: 20px; font-size: 20px; font-weight: 620; color: #ffd98c; background: rgba(246, 182, 62, .06); }
 body.dragging .dropveil { display: grid; }
+.key-gate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(9, 11, 14, .86); backdrop-filter: blur(12px); }
+.key-gate[hidden] { display: none; }
+.key-card { width: min(420px, 100%); padding: 28px; border: 1px solid var(--line2); border-radius: 16px; background: #171b21; box-shadow: 0 30px 80px -30px #000; display: grid; gap: 14px; }
+.key-card h2 { margin: 0; }
+.key-card p { margin: 0; color: var(--mute); line-height: 1.5; }
+.key-card input { width: 100%; box-sizing: border-box; padding: 12px 14px; color: var(--text); background: #0d1014; border: 1px solid var(--line2); border-radius: 9px; }
+.key-error { color: #ff8d8d; font-size: 13px; }
 
 @media (max-width: 1320px) { .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); } .keys { display: none; } }
 @media (max-width: 1080px) { .work { grid-template-columns: 1fr; } .card-head .sub { display: none; } }

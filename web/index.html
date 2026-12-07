@@ -119,6 +119,15 @@
 </main>
 
 <div class="toasts" id="toasts"></div>
+<div class="key-gate" id="keyGate" hidden>
+  <form class="key-card" id="keyForm">
+    <h2>Private access</h2>
+    <p>Enter the Master Deck access key to connect to the private render service.</p>
+    <input id="keyInput" type="password" autocomplete="off" placeholder="Access key" required>
+    <button class="btn primary" type="submit">Connect</button>
+    <div class="key-error" id="keyError" hidden>That key was not accepted.</div>
+  </form>
+</div>
 <div class="dropveil" id="veil"><div>Drop to open</div></div>
 <input type="file" id="file" hidden accept=".wav,.flac,.aif,.aiff,.mp3,.ogg,.m4a,.aac,audio/*">
 <input type="file" id="refFile" hidden accept=".wav,.flac,.aif,.aiff,.mp3,.ogg,.m4a,.aac,audio/*">
