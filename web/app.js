@@ -22,7 +22,7 @@ const ICON = {
 const C = { amber: '#f6b63e', orig: '#8d9ab0', teal: '#45d4c4', text: '#eceef2', mute: '#6c7686', grid: 'rgba(255,255,255,.055)' };
 const FONT = getComputedStyle(document.body).fontFamily;
 const CLOUD_API = 'https://ayb2krz2g6cscuiqfolm5maose0flsvh.lambda-url.us-east-2.on.aws';
-const API_BASE = location.hostname.endsWith('.vercel.app') ? CLOUD_API : '';
+const API_BASE = (location.hostname.endsWith('.vercel.app') || location.hostname.endsWith('.amplify.app')) ? CLOUD_API : '';
 
 const S = {
   cfg: null, key: localStorage.getItem('md_key') || '',
@@ -661,8 +661,16 @@ async function openFile(file) {
   drop.classList.add('busy'); $('#dropTitle').textContent = 'Analysing ' + file.name; $('#dropHint').textContent = 'Measuring loudness, peaks and tone…';
   if (!first) { setStatus('busy', 'Analysing…'); progress(0.3); }
   try {
-    const fd = new FormData(); fd.append('file', file);
-    const track = await (await api('/tracks', { method: 'POST', body: fd })).json();
+    let track;
+    if (API_BASE) {
+      const ticket = await (await api('/upload-url', post({ name: file.name, content_type: file.type || 'application/octet-stream', kind: 'track' }))).json();
+      const put = await fetch(ticket.url, { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
+      if (!put.ok) throw new Error(`S3 upload failed (${put.status}).`);
+      track = await (await api('/tracks/from-s3', post({ id: ticket.id, name: file.name, key: ticket.key }))).json();
+    } else {
+      const fd = new FormData(); fd.append('file', file);
+      track = await (await api('/tracks', { method: 'POST', body: fd })).json();
+    }
     Player.reset(track.fs);
     let buf;
     try { buf = await Player.ctx.decodeAudioData(await file.arrayBuffer()); }

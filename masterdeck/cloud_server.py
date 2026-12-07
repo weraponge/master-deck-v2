@@ -78,6 +78,18 @@ def config():
     }
 
 
+@app.post("/api/upload-url")
+def upload_url(body: dict = Body(default={} )):
+    name = Path(str(body.get("name") or "track.wav")).name
+    kind = "refs" if body.get("kind") == "reference" else "incoming"
+    token = uuid.uuid4().hex[:12]
+    key = f"{kind}/{token}/{name}"
+    url = s3.generate_presigned_url("put_object", Params={
+        "Bucket": BUCKET, "Key": key, "ContentType": body.get("content_type") or "application/octet-stream"
+    }, ExpiresIn=900)
+    return {"id": token, "key": key, "url": url}
+
+
 def _receive(file: UploadFile):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in audiofile.EXTENSIONS:
@@ -114,6 +126,31 @@ def create_track(file: UploadFile = File(...)):
             "duration": round(len(x) / fs, 3), "meta": meta, "analysis": analysis,
             "notes": chain.diagnose(analysis), "source_key": key, "created": time.time()}
     _put(f"TRACK#{tid}", "track", item)
+    path.unlink(missing_ok=True)
+    return {k: item[k] for k in ("id", "name", "fs", "duration", "meta", "analysis", "notes")}
+
+
+@app.post("/api/tracks/from-s3")
+def create_track_from_s3(body: dict = Body(default={} )):
+    tid = str(body.get("id") or uuid.uuid4().hex[:12])
+    key = str(body.get("key") or "")
+    name = Path(str(body.get("name") or "track.wav")).name
+    if not key or not key.startswith("incoming/"):
+        raise HTTPException(400, "Invalid upload reference.")
+    path = _local_source(tid, key)
+    try:
+        x, fs, meta = audiofile.load(path)
+        analysis = dsp.analyze(x, fs)
+        permanent = f"tracks/{tid}/source{Path(key).suffix.lower()}"
+        _upload_file(path, permanent)
+    except Exception as exc:
+        path.unlink(missing_ok=True)
+        raise HTTPException(400, f"Could not read that file: {exc}.")
+    item = {"id": tid, "name": name, "fs": fs, "duration": round(len(x) / fs, 3),
+            "meta": meta, "analysis": analysis, "notes": chain.diagnose(analysis),
+            "source_key": permanent, "created": time.time()}
+    _put(f"TRACK#{tid}", "track", item)
+    s3.delete_object(Bucket=BUCKET, Key=key)
     path.unlink(missing_ok=True)
     return {k: item[k] for k in ("id", "name", "fs", "duration", "meta", "analysis", "notes")}
 
