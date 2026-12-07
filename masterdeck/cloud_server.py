@@ -23,7 +23,7 @@ BUCKET = os.environ["MASTERDECK_BUCKET"]
 TABLE = os.environ.get("MASTERDECK_TABLE", "master-deck-jobs")
 API_KEY = os.environ.get("MASTERDECK_API_KEY", "")
 DATA = Path("/tmp/masterdeck-cloud")
-s3 = boto3.client("s3", region_name=REGION)
+s3 = boto3.client("s3", region_name=REGION, endpoint_url=f"https://s3.{REGION}.amazonaws.com")
 table = boto3.resource("dynamodb", region_name=REGION).Table(TABLE)
 
 app = FastAPI(title="Master Deck", version=presets.VERSION, docs_url="/api/docs", redoc_url=None)
