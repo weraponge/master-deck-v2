@@ -1,0 +1,10 @@
+FROM public.ecr.aws/lambda/python:3.12
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt --target "${LAMBDA_TASK_ROOT}"
+
+COPY masterdeck "${LAMBDA_TASK_ROOT}/masterdeck"
+COPY web "${LAMBDA_TASK_ROOT}/web"
+COPY lambda_entry.py "${LAMBDA_TASK_ROOT}/lambda_entry.py"
+
+CMD ["lambda_entry.handler"]

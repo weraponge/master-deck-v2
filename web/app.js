@@ -21,6 +21,8 @@ const ICON = {
 };
 const C = { amber: '#f6b63e', orig: '#8d9ab0', teal: '#45d4c4', text: '#eceef2', mute: '#6c7686', grid: 'rgba(255,255,255,.055)' };
 const FONT = getComputedStyle(document.body).fontFamily;
+const CLOUD_API = 'https://ayb2krz2g6cscuiqfolm5maose0flsvh.lambda-url.us-east-2.on.aws';
+const API_BASE = location.hostname.endsWith('.vercel.app') ? CLOUD_API : '';
 
 const S = {
   cfg: null, key: localStorage.getItem('md_key') || '',
@@ -33,7 +35,7 @@ const S = {
 // ---------------------------------------------------------------- server
 async function api(path, opt = {}) {
   opt.headers = Object.assign({}, opt.headers, S.key ? { 'X-API-Key': S.key } : {});
-  const r = await fetch('/api' + path, opt);
+  const r = await fetch(API_BASE + '/api' + path, opt);
   if (r.status === 401) {
     const k = prompt('This Master Deck server needs an access key:');
     if (!k) throw new Error('An access key is required.');
